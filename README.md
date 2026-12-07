@@ -6,7 +6,7 @@ A full-stack Employee Management Application built to learn and implement cursor
 
 This project demonstrates how to efficiently load large datasets using cursor-based pagination instead of traditional offset-based pagination.
 
-The application displays employee records and automatically loads more records as the user scrolls down.
+The application displays employee records and is designed to automatically load more records as the user scrolls down.
 
 ## Tech Stack
 
@@ -20,7 +20,7 @@ The application displays employee records and automatically loads more records a
 - Maven
 
 ### Frontend
-- React.js (planned)
+- React.js
 - JavaScript
 - Vite
 - React Hooks
@@ -56,17 +56,20 @@ cursor-based-infinite-scroll/
 - [x] Employee Repository
 - [x] Employee Service
 - [x] Employee Controller
-- [x] GET API to retrieve employees
+- [x] GET API to retrieve all employees
 - [x] POST API to create employees
+- [x] Cursor-based pagination API
 - [x] Tested APIs using Postman
+- [x] Verified multiple cursor pages and `hasMore` behavior
 
-### In Progress
-- [ ] Cursor-based pagination API
+### Pending
 - [ ] React frontend setup
-- [ ] Infinite scrolling implementation
+- [ ] Employee list UI
+- [ ] Infinite scrolling using Intersection Observer
 - [ ] Search and filtering
-- [ ] API error handling
-- [ ] Testing and optimization
+- [ ] API loading and error handling
+- [ ] Frontend and backend integration
+- [ ] Testing and performance optimization
 
 ## Backend APIs
 
@@ -76,6 +79,7 @@ Base URL: `http://localhost:8080`
 |---|---|---|
 | GET | `/api/employees` | Retrieve all employees |
 | POST | `/api/employees` | Create a new employee |
+| GET | `/api/employees/cursor` | Retrieve employees using cursor pagination |
 
 ### Create Employee
 
@@ -92,11 +96,50 @@ Request Body:
 }
 ```
 
-### Get Employees
+### Get All Employees
 
 **GET** `/api/employees`
 
-Returns a list of employee records.
+Returns a list of all employee records.
+
+### Get Employees Using Cursor Pagination
+
+**GET** `/api/employees/cursor?cursor=0&limit=2`
+
+Example response:
+
+```json
+{
+  "content": [
+    {
+      "id": 1,
+      "name": "Rahul Sharma",
+      "email": "rahul@gmail.com",
+      "department": "Engineering",
+      "salary": 65000
+    }
+  ],
+  "nextCursor": 1,
+  "hasMore": true
+}
+```
+
+The example response is illustrative; actual employee records and IDs depend on the database.
+
+### Cursor Pagination Logic
+
+1. The first request starts with `cursor=0`.
+2. The backend fetches employees whose IDs are greater than the cursor.
+3. Records are sorted by ID in ascending order.
+4. The backend fetches `limit + 1` records to determine whether more data exists.
+5. If an extra record exists, it is removed from the response and `hasMore` is set to `true`.
+6. `nextCursor` is set to the ID of the last employee returned.
+7. The frontend uses this cursor to request the next batch.
+
+**Important:**
+- `cursor` is exclusive: the next query retrieves records with IDs greater than the cursor.
+- `nextCursor` is the last returned employee ID, not the number of records.
+- `hasMore: false` means there are no more records available.
 
 ## Getting Started
 
@@ -105,7 +148,7 @@ Returns a list of employee records.
 - Java 17
 - MySQL
 - Git
-- Node.js (for frontend)
+- Node.js and npm (for frontend)
 
 ### 1. Clone Repository
 
@@ -137,7 +180,7 @@ spring.jpa.show-sql=true
 spring.jpa.open-in-view=false
 ```
 
-Set your database credentials as environment variables.
+Set your database credentials as environment variables before running the backend.
 
 ### 4. Run Backend
 
@@ -151,35 +194,14 @@ Backend URL:
 
 `http://localhost:8080`
 
-## Cursor Pagination (Planned)
-
-The intended API structure:
-
-```http
-GET /api/employees?cursor=0&limit=20
-```
-
-Expected response structure:
-
-```json
-{
-  "content": [],
-  "nextCursor": 20,
-  "hasMore": true
-}
-```
-
-The backend will retrieve records using the last returned employee ID as the cursor and fetch the next batch.
-
-The actual `nextCursor` will be the ID of the last employee returned, not necessarily 20.
-
 ## Learning Objectives
 
 - Understand offset pagination vs cursor pagination.
 - Build REST APIs using Spring Boot.
 - Work with MySQL using Spring Data JPA.
-- Understand Controller, Service and Repository layers.
+- Understand Controller, Service, and Repository layers.
 - Implement cursor-based pagination.
+- Understand the `limit + 1` pagination technique.
 - Implement infinite scrolling in React.
 - Understand the Intersection Observer API.
 - Handle API loading states and errors.
@@ -187,6 +209,6 @@ The actual `nextCursor` will be the ID of the last employee returned, not necess
 
 ## Author
 
-Himanshu Kumar
+**Himanshu Kumar**
 
 Software Engineer | React.js | React Native | Java | Spring Boot
