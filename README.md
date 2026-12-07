@@ -1,12 +1,12 @@
 # Cursor-Based Infinite Scrolling
 
-A full-stack Employee Management Application built to understand and implement cursor-based pagination and infinite scrolling using React.js, Java, Spring Boot, and MySQL.
+A full-stack Employee Management Application built to learn and implement cursor-based pagination and infinite scrolling using React.js, Java, Spring Boot, and MySQL.
 
 ## Project Overview
 
 This project demonstrates how to efficiently load large datasets using cursor-based pagination instead of traditional offset-based pagination.
 
-The application will display employee records and automatically load more records as the user scrolls down.
+The application displays employee records and automatically loads more records as the user scrolls down.
 
 ## Tech Stack
 
@@ -19,8 +19,8 @@ The application will display employee records and automatically load more record
 - MySQL 9
 - Maven
 
-### Frontend (Planned)
-- React.js
+### Frontend
+- React.js (planned)
 - JavaScript
 - Vite
 - React Hooks
@@ -45,19 +45,58 @@ cursor-based-infinite-scroll/
 
 ## Current Progress
 
+### Completed
 - [x] GitHub repository setup
 - [x] Java 17 configuration
 - [x] Spring Boot project setup
 - [x] Maven Wrapper configuration
 - [x] MySQL database setup
 - [x] Spring Boot and MySQL connection
-- [ ] Employee Entity and Repository
-- [ ] Employee CRUD APIs
+- [x] Employee Entity
+- [x] Employee Repository
+- [x] Employee Service
+- [x] Employee Controller
+- [x] GET API to retrieve employees
+- [x] POST API to create employees
+- [x] Tested APIs using Postman
+
+### In Progress
 - [ ] Cursor-based pagination API
 - [ ] React frontend setup
 - [ ] Infinite scrolling implementation
 - [ ] Search and filtering
+- [ ] API error handling
 - [ ] Testing and optimization
+
+## Backend APIs
+
+Base URL: `http://localhost:8080`
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/employees` | Retrieve all employees |
+| POST | `/api/employees` | Create a new employee |
+
+### Create Employee
+
+**POST** `/api/employees`
+
+Request Body:
+
+```json
+{
+  "name": "Rahul Sharma",
+  "email": "rahul@gmail.com",
+  "department": "Engineering",
+  "salary": 65000
+}
+```
+
+### Get Employees
+
+**GET** `/api/employees`
+
+Returns a list of employee records.
 
 ## Getting Started
 
@@ -67,8 +106,8 @@ cursor-based-infinite-scroll/
 - MySQL
 - Git
 - Node.js (for frontend)
-  
-### 1. Clone the Repository
+
+### 1. Clone Repository
 
 ```bash
 git clone https://github.com/himanshusikriwa1/cursor-based-infinite-scroll.git
@@ -87,6 +126,8 @@ CREATE DATABASE infinite_scroll;
 Update `backend/src/main/resources/application.properties`:
 
 ```properties
+spring.application.name=infinite-scroll
+
 spring.datasource.url=jdbc:mysql://localhost:3306/infinite_scroll
 spring.datasource.username=${DB_USERNAME:root}
 spring.datasource.password=${DB_PASSWORD}
@@ -108,9 +149,7 @@ cd backend
 
 Backend URL:
 
-```text
-http://localhost:8080
-```
+`http://localhost:8080`
 
 ## Cursor Pagination (Planned)
 
@@ -120,7 +159,7 @@ The intended API structure:
 GET /api/employees?cursor=0&limit=20
 ```
 
-Expected response:
+Expected response structure:
 
 ```json
 {
@@ -130,13 +169,24 @@ Expected response:
 }
 ```
 
-The backend will fetch records using the last retrieved employee ID as the cursor and return the next set of records.
+The backend will retrieve records using the last returned employee ID as the cursor and fetch the next batch.
+
+The actual `nextCursor` will be the ID of the last employee returned, not necessarily 20.
 
 ## Learning Objectives
 
 - Understand offset pagination vs cursor pagination.
 - Build REST APIs using Spring Boot.
 - Work with MySQL using Spring Data JPA.
+- Understand Controller, Service and Repository layers.
+- Implement cursor-based pagination.
 - Implement infinite scrolling in React.
-- Understand Intersection Observer.
-- Handle API
+- Understand the Intersection Observer API.
+- Handle API loading states and errors.
+- Optimize frontend and backend performance.
+
+## Author
+
+Himanshu Kumar
+
+Software Engineer | React.js | React Native | Java | Spring Boot
