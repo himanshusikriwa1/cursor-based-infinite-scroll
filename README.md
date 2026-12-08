@@ -1,12 +1,16 @@
 # Cursor-Based Infinite Scrolling
 
-A full-stack Employee Management Application built to learn and implement cursor-based pagination and infinite scrolling using React.js, Java, Spring Boot, and MySQL.
+A full-stack Employee Management Application built to learn and implement cursor-based pagination and infinite scrolling using **React Native, Expo, TypeScript, Java, Spring Boot, and MySQL**.
+
+The project demonstrates how to efficiently retrieve large datasets using cursor-based pagination and progressively display records in a mobile application.
 
 ## Project Overview
 
-This project demonstrates how to efficiently load large datasets using cursor-based pagination instead of traditional offset-based pagination.
+Traditional pagination commonly uses page numbers and offsets to retrieve records. Cursor-based pagination uses a reference point (cursor) to fetch the next set of records.
 
-The application displays employee records and is designed to automatically load more records as the user scrolls down.
+This project implements cursor-based pagination in Spring Boot and integrates it with a React Native mobile application using FlatList.
+
+The main objective is to understand backend pagination, frontend API integration, mobile UI development, and efficient data loading.
 
 ## Tech Stack
 
@@ -19,13 +23,15 @@ The application displays employee records and is designed to automatically load 
 - MySQL 9
 - Maven
 
-### Frontend
-- React.js
-- JavaScript
-- Vite
-- React Hooks
-- Intersection Observer API
+### Mobile Frontend
+- React Native
+- Expo
+- TypeScript
+- React Native Paper (Material Design 3)
+- Lucide React Native
 - Axios
+- React Hooks
+- FlatList
 
 ## Project Structure
 
@@ -34,18 +40,34 @@ cursor-based-infinite-scroll/
 │
 ├── backend/
 │   ├── src/
+│   │   └── main/
+│   │       ├── java/
+│   │       └── resources/
 │   ├── .mvn/
 │   ├── mvnw
 │   └── pom.xml
 │
 ├── frontend/
+│   ├── src/
+│   │   ├── components/
+│   │   ├── config/
+│   │   ├── screens/
+│   │   ├── services/
+│   │   ├── theme/
+│   │   └── types/
+│   ├── assets/
+│   ├── App.tsx
+│   ├── package.json
+│   └── tsconfig.json
 │
+├── .gitignore
 └── README.md
 ```
 
 ## Current Progress
 
-### Completed
+### Backend — Completed
+
 - [x] GitHub repository setup
 - [x] Java 17 configuration
 - [x] Spring Boot project setup
@@ -59,17 +81,43 @@ cursor-based-infinite-scroll/
 - [x] GET API to retrieve all employees
 - [x] POST API to create employees
 - [x] Cursor-based pagination API
-- [x] Tested APIs using Postman
-- [x] Verified multiple cursor pages and `hasMore` behavior
+- [x] Limit + 1 pagination technique
+- [x] Postman API testing
+- [x] Verified multiple cursor pages and hasMore behavior
 
-### Pending
-- [ ] React frontend setup
-- [ ] Employee list UI
-- [ ] Infinite scrolling using Intersection Observer
-- [ ] Search and filtering
-- [ ] API loading and error handling
-- [ ] Frontend and backend integration
-- [ ] Testing and performance optimization
+### Mobile Frontend — Completed
+
+- [x] Expo project setup
+- [x] TypeScript configuration
+- [x] React Native Paper integration
+- [x] Lucide icon integration
+- [x] Centralized API configuration
+- [x] Employee and pagination TypeScript interfaces
+- [x] Axios API service
+- [x] Employee directory screen
+- [x] Dashboard and employee card UI
+- [x] Backend and mobile app integration
+- [x] Android physical device connectivity
+- [x] Employee search
+- [x] Initial loading and error handling
+- [x] Pull-to-refresh implementation
+- [x] FlatList pagination event wiring
+
+### In Progress
+
+- [ ] Finalize automatic infinite-scroll behavior
+- [ ] Prevent duplicate pagination requests
+- [ ] Verify pagination across all pages on a physical device
+- [ ] Improve search and filtering
+- [ ] Final UI/UX refinements
+
+### Planned
+
+- [ ] Add employee details screen
+- [ ] Add automated frontend and backend tests
+- [ ] Performance optimization
+- [ ] Production API configuration
+- [ ] Deployment
 
 ## Backend APIs
 
@@ -117,14 +165,21 @@ Example response:
       "email": "rahul@gmail.com",
       "department": "Engineering",
       "salary": 65000
+    },
+    {
+      "id": 3,
+      "name": "Priya Sharma",
+      "email": "priya@gmail.com",
+      "department": "HR",
+      "salary": 55000
     }
   ],
-  "nextCursor": 1,
+  "nextCursor": 3,
   "hasMore": true
 }
 ```
 
-The example response is illustrative; actual employee records and IDs depend on the database.
+The response is illustrative. Actual records and IDs depend on the database.
 
 ### Cursor Pagination Logic
 
@@ -141,14 +196,68 @@ The example response is illustrative; actual employee records and IDs depend on 
 - `nextCursor` is the last returned employee ID, not the number of records.
 - `hasMore: false` means there are no more records available.
 
+## Mobile Frontend Implementation
+
+The mobile application uses React Native FlatList to display employee records.
+
+### Infinite Scrolling Flow
+
+1. Fetch the first batch of employees.
+2. Store the returned records in React state.
+3. Read `nextCursor` and `hasMore` from the API response.
+4. Detect when the user reaches the end of the list using `onEndReached`.
+5. Request the next batch using the previous `nextCursor`.
+6. Append new records to the existing employee list.
+7. Stop requesting when `hasMore` becomes `false`.
+
+### API Integration
+
+Axios is configured through a centralized API service.
+
+API configuration is maintained in:
+
+`frontend/src/config/api.ts`
+
+The API URL can be supplied through an environment variable.
+
+Example:
+
+```typescript
+const API_URL =
+  process.env.EXPO_PUBLIC_API_URL || "http://localhost:8080";
+
+export default API_URL;
+```
+
+Create `frontend/.env.local` for local development:
+
+```env
+EXPO_PUBLIC_API_URL=http://YOUR_LOCAL_IP:8080
+```
+
+Use your development machine's reachable local IP instead of `YOUR_LOCAL_IP`.
+
+**Device networking:**
+
+| Environment | API URL |
+|---|---|
+| Android Emulator | `http://10.0.2.2:8080` |
+| iOS Simulator | `http://localhost:8080` |
+| Physical Android/iPhone | `http://YOUR_LOCAL_IP:8080` |
+
+For physical-device testing, the phone and development machine should be connected to the same accessible network.
+
+Do not commit `.env.local`, database passwords, or production secrets.
+
 ## Getting Started
 
 ### Prerequisites
 
 - Java 17
-- MySQL
+- MySQL 9
+- Node.js and npm
 - Git
-- Node.js and npm (for frontend)
+- Expo Go (for physical-device testing)
 
 ### 1. Clone Repository
 
@@ -177,10 +286,11 @@ spring.datasource.password=${DB_PASSWORD}
 
 spring.jpa.hibernate.ddl-auto=update
 spring.jpa.show-sql=true
+spring.jpa.properties.hibernate.format_sql=true
 spring.jpa.open-in-view=false
 ```
 
-Set your database credentials as environment variables before running the backend.
+Set database credentials as environment variables before starting the backend.
 
 ### 4. Run Backend
 
@@ -194,6 +304,40 @@ Backend URL:
 
 `http://localhost:8080`
 
+### 5. Run Mobile Frontend
+
+Open another terminal:
+
+```bash
+cd frontend
+
+npm install
+```
+
+Create `frontend/.env.local` and configure the backend URL:
+
+```env
+EXPO_PUBLIC_API_URL=http://YOUR_LOCAL_IP:8080
+```
+
+Start Expo:
+
+```bash
+npx expo start --clear
+```
+
+Scan the QR code using Expo Go on your Android or iOS device.
+
+Make sure the mobile device can reach the backend API.
+
+### 6. Verify TypeScript
+
+From the frontend directory:
+
+```bash
+npx tsc --noEmit
+```
+
 ## Learning Objectives
 
 - Understand offset pagination vs cursor pagination.
@@ -201,10 +345,15 @@ Backend URL:
 - Work with MySQL using Spring Data JPA.
 - Understand Controller, Service, and Repository layers.
 - Implement cursor-based pagination.
-- Understand the `limit + 1` pagination technique.
-- Implement infinite scrolling in React.
-- Understand the Intersection Observer API.
-- Handle API loading states and errors.
+- Understand the limit + 1 pagination technique.
+- Build mobile applications using React Native and Expo.
+- Use TypeScript interfaces for API responses.
+- Integrate REST APIs using Axios.
+- Implement infinite scrolling with FlatList.
+- Handle loading, error, and empty states.
+- Implement search and pull-to-refresh.
+- Prevent duplicate API requests.
+- Understand mobile application networking.
 - Optimize frontend and backend performance.
 
 ## Author

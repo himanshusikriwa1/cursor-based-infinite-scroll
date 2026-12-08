@@ -1,17 +1,29 @@
+
 # Java / Spring Boot
 backend/target/
 *.class
+*.jar
+*.war
 
-# React / Node
+# Maven
+backend/.mvn/wrapper/maven-wrapper.jar
+
+# React Native / Expo
 frontend/node_modules/
 frontend/dist/
+frontend/.expo/
+frontend/web-build/
+frontend/coverage/
 
 # Environment files
 .env
 .env.*
 !.env.example
+!.env.*.example
 
 # IDE
 .idea/
 .vscode/
+
+# OS
 .DS_Store
