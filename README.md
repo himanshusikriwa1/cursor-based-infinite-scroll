@@ -39,28 +39,18 @@ The main objective is to understand backend pagination, frontend API integration
 cursor-based-infinite-scroll/
 │
 ├── backend/
-│   ├── src/
-│   │   └── main/
-│   │       ├── java/
-│   │       └── resources/
-│   ├── .mvn/
-│   ├── mvnw
-│   └── pom.xml
+│   ├── src/main/java/       → Java
+│   ├── pom.xml
+│   └── mvnw
 │
 ├── frontend/
 │   ├── src/
-│   │   ├── components/
-│   │   ├── config/
-│   │   ├── screens/
-│   │   ├── services/
-│   │   ├── theme/
-│   │   └── types/
-│   ├── assets/
+│   │   ├── screens/         → TypeScript
+│   │   ├── components/      → TypeScript
+│   │   └── services/        → TypeScript
 │   ├── App.tsx
-│   ├── package.json
-│   └── tsconfig.json
+│   └── package.json
 │
-├── .gitignore
 └── README.md
 ```
 
