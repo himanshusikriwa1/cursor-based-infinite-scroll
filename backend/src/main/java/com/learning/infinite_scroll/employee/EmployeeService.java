@@ -1,9 +1,11 @@
 package com.learning.infinite_scroll.employee;
 
+import java.util.List;
+
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
-
-import java.util.List;
 
 @Service
 public class EmployeeService {
@@ -18,18 +20,19 @@ public class EmployeeService {
         return employeeRepository.findAll();
     }
 
+    @CacheEvict(cacheNames = "employeePages", allEntries = true)
     public Employee createEmployee(Employee employee) {
         return employeeRepository.save(employee);
     }
 
+    @Cacheable(cacheNames = "employeePages", key = "#cursor + '-' + #limit")
+
     public EmployeePageResponse getEmployeesByCursor(Long cursor, int limit) {
 
         // Fetch one extra record to check whether more data exists
-        List<Employee> employees =
-                employeeRepository.findByIdGreaterThanOrderByIdAsc(
-                        cursor,
-                        PageRequest.of(0, limit + 1)
-                );
+        List<Employee> employees = employeeRepository.findByIdGreaterThanOrderByIdAsc(
+                cursor,
+                PageRequest.of(0, limit + 1));
 
         // Check if more employees are available
         boolean hasMore = employees.size() > limit;
@@ -47,7 +50,6 @@ public class EmployeeService {
         return new EmployeePageResponse(
                 employees,
                 nextCursor,
-                hasMore
-        );
+                hasMore);
     }
 }

@@ -1,8 +1,8 @@
 # Cursor-Based Infinite Scrolling
 
-A full-stack Employee Management Application built to learn and implement cursor-based pagination and infinite scrolling using **React Native, Expo, TypeScript, Java, Spring Boot, and MySQL**.
+A full-stack Employee Management Application built to learn and implement cursor-based pagination, Redis caching, and infinite scrolling using **React Native, Expo, TypeScript, Java, Spring Boot, MySQL, and Redis**.
 
-The project demonstrates how to efficiently retrieve large datasets using cursor-based pagination and progressively display records in a mobile application.
+The project demonstrates how to efficiently retrieve large datasets using cursor-based pagination, cache API responses using Redis, and progressively display records in a mobile application.
 
 ## Project Overview
 
@@ -10,7 +10,9 @@ Traditional pagination commonly uses page numbers and offsets to retrieve record
 
 This project implements cursor-based pagination in Spring Boot and integrates it with a React Native mobile application using FlatList.
 
-The main objective is to understand backend pagination, frontend API integration, mobile UI development, and efficient data loading.
+Redis is integrated with Spring Boot caching to store frequently requested employee pages and reduce repeated database queries.
+
+The main objective is to understand backend pagination, caching, frontend API integration, mobile UI development, and efficient data loading.
 
 ## Tech Stack
 
@@ -20,7 +22,10 @@ The main objective is to understand backend pagination, frontend API integration
 - Spring Web
 - Spring Data JPA
 - Hibernate
+- Spring Cache
+- Spring Data Redis
 - MySQL 9
+- Redis 7
 - Maven
 
 ### Mobile Frontend
@@ -32,6 +37,11 @@ The main objective is to understand backend pagination, frontend API integration
 - Axios
 - React Hooks
 - FlatList
+
+### Development Tools
+- Docker
+- Postman
+- Git and GitHub
 
 ## Project Structure
 
@@ -84,6 +94,13 @@ cursor-based-infinite-scroll/
 - [x] Limit + 1 pagination technique
 - [x] Postman API testing
 - [x] Verified multiple cursor pages and hasMore behavior
+- [x] Redis integration using Docker
+- [x] Spring Cache configuration
+- [x] Redis connection configuration
+- [x] Cache employee pagination responses using `@Cacheable`
+- [x] Generate cache keys using cursor and limit
+- [x] Invalidate employee pagination cache using `@CacheEvict`
+- [x] Employee response serialization for Redis caching
 
 ### Mobile Frontend — Completed
 
@@ -181,7 +198,7 @@ Example response:
 
 The response is illustrative. Actual records and IDs depend on the database.
 
-### Cursor Pagination Logic
+## Cursor Pagination Logic
 
 1. The first request starts with `cursor=0`.
 2. The backend fetches employees whose IDs are greater than the cursor.
@@ -196,168 +213,78 @@ The response is illustrative. Actual records and IDs depend on the database.
 - `nextCursor` is the last returned employee ID, not the number of records.
 - `hasMore: false` means there are no more records available.
 
-## Mobile Frontend Implementation
+## Redis Caching Implementation
 
-The mobile application uses React Native FlatList to display employee records.
+Redis is used as an in-memory cache for employee cursor pagination responses.
 
-### Infinite Scrolling Flow
+Spring Boot caching annotations are used to integrate Redis with the employee service.
 
-1. Fetch the first batch of employees.
-2. Store the returned records in React state.
-3. Read `nextCursor` and `hasMore` from the API response.
-4. Detect when the user reaches the end of the list using `onEndReached`.
-5. Request the next batch using the previous `nextCursor`.
-6. Append new records to the existing employee list.
-7. Stop requesting when `hasMore` becomes `false`.
+### Cache Configuration
 
-### API Integration
-
-Axios is configured through a centralized API service.
-
-API configuration is maintained in:
-
-`frontend/src/config/api.ts`
-
-The API URL can be supplied through an environment variable.
-
-Example:
-
-```typescript
-const API_URL =
-  process.env.EXPO_PUBLIC_API_URL || "http://localhost:8080";
-
-export default API_URL;
-```
-
-Create `frontend/.env.local` for local development:
-
-```env
-EXPO_PUBLIC_API_URL=http://YOUR_LOCAL_IP:8080
-```
-
-Use your development machine's reachable local IP instead of `YOUR_LOCAL_IP`.
-
-**Device networking:**
-
-| Environment | API URL |
-|---|---|
-| Android Emulator | `http://10.0.2.2:8080` |
-| iOS Simulator | `http://localhost:8080` |
-| Physical Android/iPhone | `http://YOUR_LOCAL_IP:8080` |
-
-For physical-device testing, the phone and development machine should be connected to the same accessible network.
-
-Do not commit `.env.local`, database passwords, or production secrets.
-
-## Getting Started
-
-### Prerequisites
-
-- Java 17
-- MySQL 9
-- Node.js and npm
-- Git
-- Expo Go (for physical-device testing)
-
-### 1. Clone Repository
-
-```bash
-git clone https://github.com/himanshusikriwa1/cursor-based-infinite-scroll.git
-
-cd cursor-based-infinite-scroll
-```
-
-### 2. Create MySQL Database
-
-```sql
-CREATE DATABASE infinite_scroll;
-```
-
-### 3. Configure Database Connection
-
-Update `backend/src/main/resources/application.properties`:
+Redis connection properties are configured in `application.properties`:
 
 ```properties
-spring.application.name=infinite-scroll
-
-spring.datasource.url=jdbc:mysql://localhost:3306/infinite_scroll
-spring.datasource.username=${DB_USERNAME:root}
-spring.datasource.password=${DB_PASSWORD}
-
-spring.jpa.hibernate.ddl-auto=update
-spring.jpa.show-sql=true
-spring.jpa.properties.hibernate.format_sql=true
-spring.jpa.open-in-view=false
+spring.data.redis.host=localhost
+spring.data.redis.port=6379
 ```
 
-Set database credentials as environment variables before starting the backend.
+Caching is enabled using:
 
-### 4. Run Backend
-
-```bash
-cd backend
-
-./mvnw spring-boot:run
+```java
+@EnableCaching
 ```
 
-Backend URL:
+### Cache Employee Pages
 
-`http://localhost:8080`
+The `@Cacheable` annotation caches the response returned by the cursor pagination service.
 
-### 5. Run Mobile Frontend
-
-Open another terminal:
-
-```bash
-cd frontend
-
-npm install
+```java
+@Cacheable(
+    cacheNames = "employeePages",
+    key = "#cursor + '-' + #limit"
+)
+public EmployeePageResponse getEmployeesByCursor(Long cursor, int limit) {
+    // Existing cursor pagination logic
+}
 ```
 
-Create `frontend/.env.local` and configure the backend URL:
+The cache key contains both cursor and limit.
 
-```env
-EXPO_PUBLIC_API_URL=http://YOUR_LOCAL_IP:8080
+For example:
+
+| Request | Cache Key |
+|---|---|
+| cursor=0, limit=2 | `employeePages::0-2` |
+| cursor=2, limit=2 | `employeePages::2-2` |
+| cursor=4, limit=2 | `employeePages::4-2` |
+
+### Cache Invalidation
+
+When a new employee is created, existing employee pagination cache entries are cleared.
+
+```java
+@CacheEvict(
+    cacheNames = "employeePages",
+    allEntries = true
+)
+public Employee createEmployee(Employee employee) {
+    return employeeRepository.save(employee);
+}
 ```
 
-Start Expo:
+This prevents previously cached pagination responses from being reused after creating a new employee.
 
-```bash
-npx expo start --clear
-```
+### Redis Caching Flow
 
-Scan the QR code using Expo Go on your Android or iOS device.
+1. The frontend requests an employee page.
+2. Spring checks Redis for the requested cache key.
+3. If the cache entry exists, the cached response is returned.
+4. If the cache entry does not exist, Spring fetches the data from MySQL.
+5. The response is stored in Redis.
+6. When a new employee is created, the employee pagination cache is cleared.
 
-Make sure the mobile device can reach the backend API.
+### Cache Behavior
 
-### 6. Verify TypeScript
-
-From the frontend directory:
-
-```bash
-npx tsc --noEmit
-```
-
-## Learning Objectives
-
-- Understand offset pagination vs cursor pagination.
-- Build REST APIs using Spring Boot.
-- Work with MySQL using Spring Data JPA.
-- Understand Controller, Service, and Repository layers.
-- Implement cursor-based pagination.
-- Understand the limit + 1 pagination technique.
-- Build mobile applications using React Native and Expo.
-- Use TypeScript interfaces for API responses.
-- Integrate REST APIs using Axios.
-- Implement infinite scrolling with FlatList.
-- Handle loading, error, and empty states.
-- Implement search and pull-to-refresh.
-- Prevent duplicate API requests.
-- Understand mobile application networking.
-- Optimize frontend and backend performance.
-
-## Author
-
-**Himanshu Kumar**
-
-Software Engineer | React.js | React Native | Java | Spring Boot
+| Scenario | Behavior |
+|---|---|
+| First request | Cache MISS

@@ -1,9 +1,12 @@
 
 package com.learning.infinite_scroll.employee;
 
+import java.io.Serializable;
 import java.util.List;
 
-public class EmployeePageResponse {
+public class EmployeePageResponse implements Serializable {
+
+    private static final long serialVersionUID = 1L;
 
     private List<Employee> content;
     private Long nextCursor;
